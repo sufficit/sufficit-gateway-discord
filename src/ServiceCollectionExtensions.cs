@@ -18,6 +18,10 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IDiscordGatewaySocketFactory, WebSocketDiscordGatewaySocketFactory>();
         services.TryAddSingleton<DiscordGatewayClient>();
+        // Called once per side (API, collector) that a host adds; the second call must not
+        // register a second typed client.
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(IDiscordRestClient)))
+            return services.AddHttpClient(nameof(IDiscordRestClient));
         services.AddHttpClient<IDiscordUserClient, DiscordUserClient>();
         return services.AddHttpClient<IDiscordRestClient, DiscordRestClient>();
     }

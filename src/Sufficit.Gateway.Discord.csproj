@@ -42,12 +42,14 @@
   <ItemGroup Label="Sufficit Pack Items">
     <None Include="../license" Pack="True" PackagePath="" />
     <None Include="../README.md" Pack="True" PackagePath="" />
+    <None Include="Schema/*.sql" Pack="True" PackagePath="schema" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.*,11.0.0)" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="[10.*,11.0.0)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="[10.*,11.0.0)" />
+    <PackageReference Include="MySqlConnector" Version="[2.6.1,3.0.0)" />
   </ItemGroup>
 
   <ItemGroup>

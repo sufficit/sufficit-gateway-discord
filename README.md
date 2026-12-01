@@ -16,6 +16,32 @@ It uses only Discord's documented bot API. It does not automate user accounts.
 | Permissions | `DiscordPermissionCalculator` | Whether a member runs a server (owner, Administrator or Manage Server). |
 | Attention | `DiscordAttentionClassifier` | Whether a new message is somebody wanting to talk to a watched person: a mention, a reply, or a direct message to the bot. |
 
+## Assistant layer
+
+`Sufficit.Gateway.Discord.Assistant` turns the client into something an AI agent can use on
+behalf of a person, and is what the hosts wire up:
+
+| Part | Type | Runs in |
+|---|---|---|
+| Tools and MCP transport | `DiscordTools`, `DiscordMcpProcessor` | The API host: map one route to `ProcessAsync(authorization, body)`. Stateless; any number of instances. |
+| Collector | `DiscordAttentionCollector` | The one process that runs `DiscordGatewayClient` for the bot. |
+| Shared state | `IDiscordWatchStore`, `IDiscordAttentionStore` | MySQL/MariaDB tables `disc_watch` and `disc_pending` ([schema](src/Schema)); in memory when no connection string is set. |
+
+Rules the layer enforces:
+
+- **The caller is whoever Discord says owns the bearer token** (a person's OAuth access token,
+  scopes `identify guilds`). Nothing else is trusted; the token is cached only as a hash.
+- **A person reaches a server only when they run it and the bot is in it**, and a channel only
+  when it belongs to such a server. A refusal has one wording and never reveals what exists.
+- **A mention counts only in a server the mentioned person runs**, and only after that person
+  first used the tools.
+- Direct messages to the bot are not collected: they have no owner.
+
+```csharp
+services.AddDiscordAssistant(discordOptions, assistantOptions);          // API host
+services.AddDiscordAttentionCollector(discordOptions, assistantOptions); // collector host
+```
+
 ## Use
 
 ```csharp
@@ -54,6 +80,10 @@ dotnet test test
 
 The suite uses a fake HTTP handler and a scripted gateway socket; it never calls Discord. It
 also enforces the repository rules: one type per C# file and at most 400 lines per file.
+
+The MySQL stores are tested against a real server only when `DISCORD_TEST_MYSQL` holds a
+connection string to a disposable database (the tests apply the schema and empty the tables);
+otherwise those tests are skipped.
 
 Targets `net10.0`. Packages are published to NuGet from `main` by
 [the workflow](.github/workflows/publish.yml) once the repository variable `NUGET_PUBLISH`
