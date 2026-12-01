@@ -18,6 +18,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IDiscordGatewaySocketFactory, WebSocketDiscordGatewaySocketFactory>();
         services.TryAddSingleton<DiscordGatewayClient>();
+        services.AddHttpClient<IDiscordUserClient, DiscordUserClient>();
         return services.AddHttpClient<IDiscordRestClient, DiscordRestClient>();
     }
 }

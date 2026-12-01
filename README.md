@@ -12,6 +12,7 @@ It uses only Discord's documented bot API. It does not automate user accounts.
 |---|---|---|
 | REST | `IDiscordRestClient` / `DiscordRestClient` | Servers, channels, active threads, message history, sending, direct channels. Waits and retries on a rate limit, within configured bounds. |
 | Gateway | `DiscordGatewayClient` | One connection (single shard): identify, heartbeat, resume after a drop, every event handed to an `IDiscordGatewayEventHandler`. |
+| Person | `IDiscordUserClient` / `DiscordUserClient` | With a person's OAuth token (`identify guilds`): who they are and which servers they run. |
 | Permissions | `DiscordPermissionCalculator` | Whether a member runs a server (owner, Administrator or Manage Server). |
 | Attention | `DiscordAttentionClassifier` | Whether a new message is somebody wanting to talk to a watched person: a mention, a reply, or a direct message to the bot. |
 
