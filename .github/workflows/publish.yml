@@ -1,0 +1,44 @@
+# Purpose: build and test on every push and pull request; publish the NuGet package from main.
+# Usage: publishing needs the repository variables NUGET_PUBLISH=true and NUGET_USER (the
+#        NuGet account that created the Trusted Publishing policy for this repository).
+# Last modified: 2026-12-01
+name: Build, test and publish
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      NUPKGS_DIR: ${{ github.workspace }}/src/nupkgs
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test ./test/Sufficit.Gateway.Discord.Tests.csproj --configuration Release
+
+      - name: Pack
+        run: dotnet pack ./src/Sufficit.Gateway.Discord.csproj --configuration Release --output ${{ env.NUPKGS_DIR }}
+
+      - name: Authenticate with NuGet using GitHub OIDC
+        if: github.event_name == 'push' && vars.NUGET_PUBLISH == 'true'
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish to NuGet.org
+        if: github.event_name == 'push' && vars.NUGET_PUBLISH == 'true'
+        run: dotnet nuget push --skip-duplicate ${{ env.NUPKGS_DIR }}/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.login.outputs.NUGET_API_KEY }}

@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+src/nupkgs/
+.vs/
+*.user
+*.nupkg
+**/.worktrees/
