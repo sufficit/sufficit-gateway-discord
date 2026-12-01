@@ -1,5 +1,7 @@
 -- Purpose: tables of the Discord assistant layer (who is watched, and who is waiting for them).
 -- Usage: run once against the MySQL/MariaDB database named in DiscordAssistantOptions.ConnectionString.
+--        These are not telephony tables: keep them out of a realtime voip database. Sufficit runs
+--        them in `intranet`, with a dedicated account limited to these two tables.
 --        Additive and idempotent; no existing table is touched.
 -- Last modified: 2026-12-01
 --
