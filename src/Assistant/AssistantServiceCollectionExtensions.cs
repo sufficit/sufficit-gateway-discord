@@ -31,12 +31,15 @@ public static class AssistantServiceCollectionExtensions
         DiscordAssistantOptions assistant)
     {
         AddShared(services, discord, assistant);
+        services.AddHttpClient<Sufficit.Gateway.Discord.Rest.DiscordInteractionClient>().RemoveAllLoggers();
+        services.TryAddSingleton<DiscordPrivateCollector>();
         services.TryAddSingleton<IDiscordGatewayEventHandler>(provider => new DiscordAttentionCollector(
             new CachingDiscordWatchStore(provider.GetRequiredService<IDiscordWatchStore>(), assistant,
                 provider.GetRequiredService<TimeProvider>()),
             provider.GetRequiredService<IDiscordAttentionStore>(), assistant,
             provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DiscordAttentionCollector>>()));
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DiscordAttentionCollector>>(),
+            provider.GetRequiredService<DiscordPrivateCollector>().HandleAsync));
         return services;
     }
 
@@ -48,11 +51,13 @@ public static class AssistantServiceCollectionExtensions
         services.TryAddSingleton(assistant);
         if (string.IsNullOrWhiteSpace(assistant.ConnectionString))
         {
+            services.TryAddSingleton<IDiscordDmRoutes, InMemoryDiscordDmRoutes>();
             services.TryAddSingleton<IDiscordWatchStore, InMemoryDiscordWatchStore>();
             services.TryAddSingleton<IDiscordAttentionStore, InMemoryDiscordAttentionStore>();
         }
         else
         {
+            services.TryAddSingleton<IDiscordDmRoutes, MySqlDiscordDmRoutes>();
             services.TryAddSingleton<IDiscordWatchStore, MySqlDiscordWatchStore>();
             services.TryAddSingleton<IDiscordAttentionStore, MySqlDiscordAttentionStore>();
         }

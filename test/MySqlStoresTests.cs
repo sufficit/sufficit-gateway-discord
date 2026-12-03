@@ -18,8 +18,24 @@ public sealed class MySqlStoresTests
         await connection.OpenAsync();
         foreach (var file in Directory.EnumerateFiles(schema, "*.sql").Order())
             await new MySqlCommand(await File.ReadAllTextAsync(file), connection).ExecuteNonQueryAsync();
-        await new MySqlCommand("DELETE FROM disc_watch; DELETE FROM disc_pending;", connection).ExecuteNonQueryAsync();
+        await new MySqlCommand("DELETE FROM disc_watch; DELETE FROM disc_pending; DELETE FROM disc_dm_invite; DELETE FROM disc_dm_route;", connection).ExecuteNonQueryAsync();
         return new DiscordAssistantOptions { ConnectionString = Connection!, MaxPendingPerPerson = maxPending };
+    }
+
+    [SkippableFact]
+    public async Task Contact_invite_is_claimed_once_and_cannot_replace_an_active_route()
+    {
+        Skip.If(Connection is null, "DISCORD_TEST_MYSQL is not set.");
+        var routes = new MySqlDiscordDmRoutes(await PrepareAsync());
+        Assert.True(await routes.EnableAsync("1", default));
+        var code = await routes.InviteAsync("1", default);
+        var claims = await Task.WhenAll(routes.ClaimAsync("7", code, default), routes.ClaimAsync("8", code, default));
+        Assert.Single(claims, claim => claim);
+        var sender = claims[0] ? "7" : "8";
+        Assert.Equal("1", await routes.OwnerAsync(sender, default));
+        Assert.False(await routes.EnableAsync(sender, default));
+        await routes.ReleaseAsync(sender, default);
+        Assert.Null(await routes.OwnerAsync(sender, default));
     }
 
     [SkippableFact]

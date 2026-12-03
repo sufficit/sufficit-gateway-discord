@@ -25,7 +25,7 @@ behalf of a person, and is what the hosts wire up:
 |---|---|---|
 | Tools and MCP transport | `DiscordTools`, `DiscordMcpProcessor` | The API host: map one route to `ProcessAsync(authorization, body)`. Stateless; any number of instances. |
 | Collector | `DiscordAttentionCollector` | The one process that runs `DiscordGatewayClient` for the bot. |
-| Shared state | `IDiscordWatchStore`, `IDiscordAttentionStore` | MySQL/MariaDB tables `disc_watch` and `disc_pending` ([schema](src/Schema)); in memory when no connection string is set. |
+| Shared state | `IDiscordWatchStore`, `IDiscordAttentionStore` | MySQL/MariaDB tables `disc_watch` and `disc_pending`, plus private message routes and invitation digests ([schema](src/Schema)); in memory when no connection string is set. |
 
 Rules the layer enforces:
 
@@ -35,7 +35,7 @@ Rules the layer enforces:
   when it belongs to such a server. A refusal has one wording and never reveals what exists.
 - **A mention counts only in a server the mentioned person runs**, and only after that person
   first used the tools.
-- Direct messages to the bot are not collected: they have no owner.
+- Direct messages require an explicit sender binding. See [Private messages](#private-messages).
 
 ```csharp
 services.AddDiscordAssistant(discordOptions, assistantOptions);          // API host
@@ -88,3 +88,24 @@ otherwise those tests are skipped.
 Targets `net10.0`. Packages are published to NuGet from `main` by
 [the workflow](.github/workflows/publish.yml) once the repository variable `NUGET_PUBLISH`
 is `true`.
+
+### Private messages
+
+After connecting the chosen agent, call `discord_dm_enable`. The owner's messages to
+the bot then appear in `discord_pending`. To invite someone else, call
+`discord_dm_invite` and share its one-use instruction privately. The contact sends
+that instruction to the bot and receives confirmation. The invitation expires after
+one hour. A sender can stop forwarding with `genius desvincular`.
+Use `discord_dm_reply` with a pending bot message ID after the user approves the reply.
+
+For a personal conversation, open the installation URL returned by `discord_dm_enable`,
+install the application on your Discord account, then choose **Apps → Enviar ao meu agente**
+on the message. Only the selected message's text is shared. The agent can draft a
+response for the user. Private messages are available when the agent checks its pending inbox.
+
+Before rollout, apply both SQL scripts under `src/Schema` in filename order and grant
+SELECT, INSERT and DELETE on the two DM tables to the application account. Enable
+**User Install** with **applications.commands** in the Discord Developer Portal and
+use Gateway interaction delivery. On READY the collector registers the global message
+command for user installs in private channels. Configure the assistant ApplicationId
+on the MCP host so it returns the install URL.

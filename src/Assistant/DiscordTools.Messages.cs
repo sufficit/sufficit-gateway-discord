@@ -26,7 +26,7 @@ public sealed partial class DiscordTools
         // An item of a server the person no longer runs is not shown: access is decided now, not
         // when the message arrived.
         var items = (await inbox.PendingAsync(caller.UserId, ct).ConfigureAwait(false))
-            .Where(item => caller.ManagedServers.ContainsKey(item.ServerId));
+            .Where(item => item.ServerId == "0" || caller.ManagedServers.ContainsKey(item.ServerId));
         return new
         {
             pending = items.Select(item => new
@@ -34,7 +34,7 @@ public sealed partial class DiscordTools
                 id = item.Id,
                 kind = item.Kind,
                 from = new { id = item.AuthorId, name = item.AuthorName },
-                server = new { id = item.ServerId, name = caller.ManagedServers[item.ServerId] },
+                server = item.ServerId == "0" ? null : new { id = item.ServerId, name = caller.ManagedServers[item.ServerId] },
                 channelId = item.ChannelId,
                 excerpt = item.Excerpt,
                 at = item.At,

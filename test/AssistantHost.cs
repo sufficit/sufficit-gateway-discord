@@ -20,6 +20,8 @@ internal sealed class AssistantHost : IDisposable
     public FakeDiscordRestClient Discord { get; } = new();
     public FakeDiscordUserClient People { get; } = new();
 
+    public FakeHttpHandler Interactions { get; } = new();
+
     public AssistantHost()
     {
         People.Tokens["olga"] = (new DiscordUser("1", "olga", "Olga"),
@@ -42,6 +44,7 @@ internal sealed class AssistantHost : IDisposable
         services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Warning));
         services.AddDiscordAssistant(discord, assistant);
         services.AddDiscordAttentionCollector(discord, assistant);
+        services.AddHttpClient<DiscordInteractionClient>().ConfigurePrimaryHttpMessageHandler(() => Interactions);
         services.AddSingleton<IDiscordRestClient>(Discord);
         services.AddSingleton<IDiscordUserClient>(People);
         _services = services.BuildServiceProvider();

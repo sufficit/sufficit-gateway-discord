@@ -21,7 +21,7 @@ public sealed class MySqlDiscordAttentionStore(DiscordAssistantOptions options, 
             insert.Parameters.AddWithValue("@channel", DiscordSnowflake.Parse(item.ChannelId));
             insert.Parameters.AddWithValue("@author", DiscordSnowflake.Parse(item.AuthorId));
             insert.Parameters.AddWithValue("@name", Limit(item.AuthorName, 100));
-            insert.Parameters.AddWithValue("@excerpt", Limit(item.Excerpt, 400));
+            insert.Parameters.AddWithValue("@excerpt", item.ServerId == "0" ? item.Excerpt : Limit(item.Excerpt, 400));
             insert.Parameters.AddWithValue("@at", item.At.UtcDateTime);
             await insert.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
         }

@@ -38,7 +38,7 @@ public sealed class DiscordMcpProcessorTests
         var names = tools.RootElement.GetProperty("result").GetProperty("tools").EnumerateArray()
             .Select(tool => tool.GetProperty("name").GetString()!).ToArray();
         Assert.Equal(["discord_servers", "discord_channels", "discord_read", "discord_pending",
-            "discord_pending_acknowledge", "discord_send"], names);
+            "discord_pending_acknowledge", "discord_send", "discord_dm_enable", "discord_dm_invite", "discord_dm_reply"], names);
     }
 
     [Fact]
